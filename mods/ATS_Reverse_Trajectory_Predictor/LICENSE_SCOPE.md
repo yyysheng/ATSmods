@@ -1,9 +1,3 @@
-# Effective original-code scope — V1.62.2.2
-
-Licensor and original-code rights holder: yyysheng. Contact: https://github.com/yyysheng/ATSmods/issues
-
-The licensor confirmed full relicensing authority and approved the proprietary terms on 2026-11-20. LICENSE_SCOPE.json lists covered original source files and canonical SHA-256 digests. Only original code in that list, its compiled portions and installer copies are covered. Third-party components and all models, textures, wireframes and preview images are excluded.
-
-Canonical source hashes replace CRLF byte pairs with LF and retain all other bytes. The release tag reverse-trajectory-predictor-v1.62.2.2 and detached RELEASE_APPROVAL.json identify the immutable effective commit. The detached record avoids a self-referential commit hash.
-
-Historical MIT grants and full license texts remain effective for historical copies. Private audit inventories and draft activation records remain outside this public source tree.
+# ATS 1.62.3.2 · B1-NC
+See [LICENSE](LICENSE), [the bilingual terms](licenses/Source-Available-B1-NC.txt) and [the machine-readable scope](LICENSE_SCOPE.json).
+The schedule compares this release to the last ATS MIT release, v0.11.3. It only identifies possible protected additions. Prior MIT grants, third-party rights and platform permissions continue. The ATS 1.62.2.2 proprietary license applies to the historical release. ETS2 releases retain their terms. No asset ownership is claimed through this code schedule.

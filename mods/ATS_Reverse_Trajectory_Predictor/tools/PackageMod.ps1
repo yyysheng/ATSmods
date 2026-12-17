@@ -1,41 +1,45 @@
-param([Parameter(Mandatory=$true)][string]$Destination)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'LicensePackaging.ps1')
 $licenseProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\','/')
 $null = Get-LicensePackageFiles -ProjectRoot $licenseProjectRoot
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$source = (Resolve-Path (Join-Path $PSScriptRoot '../src/mod')).Path
-$files = Get-ChildItem -LiteralPath $source -Recurse -File
-foreach ($file in $files) {
-    $relative = $file.FullName.Substring($source.Length + 1).Replace('\','/')
-    if ($relative -match '^model/symbol/') { throw "Forbidden game symbol override: $relative" }
+$root = Split-Path -Parent $PSScriptRoot
+$version = 'v' + (Get-Content -LiteralPath "$root/LICENSE_PACKAGE.json" -Raw | ConvertFrom-Json).release_version
+$mod = Join-Path $root 'src/mod'
+$expected = @('manifest.sii','mod_icon.jpg','description.txt','automat/7f/7fca5e15a5fe7bac.mat','automat/f5/f57370b76733c5aa.mat')
+foreach ($name in 'guide_color.dds','guide_color.tobj','guide_blue.dds','guide_blue.tobj','sweep_edge.pmd','sweep_edge.pmg','sweep_edge_blue.pmd','sweep_edge_blue.pmg') {
+    $expected += "model/reverse_assist/$name"
 }
-$runtime = Get-Content -Raw (Join-Path $PSScriptRoot '../src/entity_runtime/native_entity_runtime.cpp')
-if ($runtime -match 'native_marker_visible|unsafe_apply_native_marker_target|trailer \+ 0x1120|trailer \+ 0x1124') { throw 'Native marker mutation regression detected.' }
-$zip = [IO.Compression.ZipFile]::Open($Destination, [IO.Compression.ZipArchiveMode]::Create)
+$actual = @(Get-ChildItem -LiteralPath $mod -Recurse -Force -File | ForEach-Object { $_.FullName.Substring($mod.Length + 1).Replace('\','/') })
+$diff = Compare-Object -ReferenceObject $expected -DifferenceObject $actual -CaseSensitive
+if ($diff) { throw "Unexpected/missing game assets: $($diff.InputObject -join ', ')" }
+
+if (Get-ChildItem -LiteralPath (Join-Path $mod 'model') -Recurse -File |
+    Where-Object { $_.FullName -match '[\\/]symbol[\\/]' }) {
+    throw 'Base-game symbol overrides are forbidden in the release package.'
+}
+$release = Join-Path $root "build/release_$version"
+New-Item -ItemType Directory -Path $release -Force | Out-Null
+$archive = Join-Path $release "ATS_Reverse_Posture_Assistant_$version.scs"
+if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }
+# Create archive names with forward slashes for the game resource filesystem.
+$zip = [IO.Compression.ZipFile]::Open($archive, 'Create')
 try {
-    foreach ($file in $files) {
-        $relative = $file.FullName.Substring($source.Length + 1).Replace('\','/')
-        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$file.FullName,$relative,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    Get-ChildItem -LiteralPath $mod -Recurse -File | ForEach-Object {
+        $name = $_.FullName.Substring($mod.Length + 1).Replace('\', '/')
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $zip, $_.FullName, $name, 'Optimal') | Out-Null
     }
 } finally { $zip.Dispose() }
-Add-LicenseFilesToArchive -ProjectRoot $licenseProjectRoot -Archive $Destination
-$zip = [IO.Compression.ZipFile]::OpenRead($Destination)
+Add-LicenseFilesToArchive -ProjectRoot $licenseProjectRoot -Archive $archive
+$zip = [IO.Compression.ZipFile]::OpenRead($archive)
 try {
-    foreach ($required in @('manifest.sii','material/reverse_assist/inv.mat','model/reverse_assist/accessory_anchor.pmd','model/reverse_assist/sweep_edge.pmd','model/reverse_assist/sweep_edge_blue.pmd')) {
-        if (-not $zip.GetEntry($required)) { throw "Missing asset: $required" }
+    foreach ($required in @('manifest.sii', 'model/reverse_assist/sweep_edge.pmg', 'model/reverse_assist/sweep_edge_blue.pmg',
+            'model/reverse_assist/sweep_edge.pmd', 'model/reverse_assist/sweep_edge_blue.pmd')) {
+        if (-not $zip.GetEntry($required)) { throw "Missing resource: $required" }
     }
-    if ($zip.GetEntry('automat/40/408526e9278658d1.mat')) { throw 'Hand-authored invisible material must not be stored under automat/.' }
-    $anchor = $zip.GetEntry('model/reverse_assist/accessory_anchor.pmd')
-    $stream = $anchor.Open()
-    try {
-        $memory = [IO.MemoryStream]::new()
-        try {
-            $stream.CopyTo($memory)
-            $anchorText = [Text.Encoding]::ASCII.GetString($memory.ToArray())
-            if (-not $anchorText.Contains('/material/reverse_assist/inv.mat')) { throw 'Accessory helper model does not reference the validated invisible material.' }
-            if ($anchorText.Contains('/automat/40/408526e9278658d1.mat')) { throw 'Legacy invisible material reference remains in the helper model.' }
-        } finally { $memory.Dispose() }
-    } finally { $stream.Dispose() }
+    if ($zip.Entries.FullName -match '^model/symbol/') { throw 'Native symbol override found' }
+    Write-Output "Package verified: $($zip.Entries.Count) entries; native symbols supplied by base game."
 } finally { $zip.Dispose() }
+Write-Output $archive

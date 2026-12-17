@@ -1,15 +1,23 @@
-# Packaging only. Does not alter runtime or game resources.
+# ATS Reverse Posture Assistant v1.62.3.2 release profile, mixed B1-NC.
+function Get-ReviewTextHash([string]$Path) {
+    $utf=[Text.UTF8Encoding]::new($false,$true)
+    $normalized=$utf.GetString([IO.File]::ReadAllBytes($Path)).Replace([string][char]13+[char]10,[string][char]10)
+    $alg=[Security.Cryptography.SHA256]::Create()
+    try {return [BitConverter]::ToString($alg.ComputeHash($utf.GetBytes($normalized))).Replace('-','').ToLowerInvariant()}
+    finally {$alg.Dispose()}
+}
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 function Get-LicensePackageFiles {
     param([Parameter(Mandatory=$true)][string]$ProjectRoot)
     $manifest = Join-Path $ProjectRoot 'LICENSE_PACKAGE.json'
     $spec = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
-    $fixed = @('LICENSE_SCOPE.json','LICENSE_SCOPE.md','licenses/LICENSE_CODE_PROPRIETARY.txt','LICENSE','THIRD_PARTY_NOTICES.md','licenses/LICENSE.scs-sdk.txt','licenses/LICENSE.scs-telemetry.txt','licenses/LICENSE.minhook.txt','licenses/LICENSE.historical-MIT.txt')
-    if ((Split-Path $ProjectRoot -Leaf) -eq 'ETS2_Reverse_Planner') { $fixed += 'licenses/LICENSE.ets2la-plugin.txt' }
+    $fixed = @('LICENSE','THIRD_PARTY_NOTICES.md','licenses/LICENSE.scs-sdk.txt','licenses/LICENSE.scs-telemetry.txt','licenses/LICENSE.minhook.txt','licenses/LICENSE.historical-MIT.txt')
+    $fixed += @('LICENSE_SCOPE.json','licenses/Source-Available-B1-NC.txt','licenses/MIT-Project.txt')
     if (@($spec.files).Count -ne $fixed.Count) { throw 'Public license manifest differs from reviewed allowlist.' }
     foreach ($required in $fixed) { if ($required -cnotin @($spec.files)) { throw "License manifest omits required file: $required" } }
-    if ($spec.license_mode -ne 'proprietary-original-code') { throw 'Unapproved license mode.' }
-    $expectedVersions = @{ 'ETS2_Reverse_Posture_Assistant' = '1.62.3.3'; 'ATS_Reverse_Trajectory_Predictor' = '1.62.2.2'; 'ETS2_Reverse_Planner' = '0.1.0-beta' }
+    if ($spec.license_mode -cne 'mixed-B1-NC' -or $spec.approval_state -cne 'release' -or $spec.terms_revision -cne 'B1-NC') { throw 'Unapproved license mode.' }
+    $expectedVersions = @{ 'ATS_Reverse_Trajectory_Predictor' = '1.62.3.2' }
     $expectedVersion = $expectedVersions[(Split-Path $ProjectRoot -Leaf)]
     if (-not $expectedVersion -or $spec.release_version -cne $expectedVersion) { throw 'Release licensing profile is not approved for this version.' }
     $modManifest = Get-Content -LiteralPath (Join-Path $ProjectRoot 'src/mod/manifest.sii') -Raw
@@ -23,24 +31,26 @@ function Get-LicensePackageFiles {
     try { $actual = [BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($text))).Replace('-', '').ToLowerInvariant() }
     finally { $sha.Dispose() }
     if ($actual -cne $spec.historical_mit_sha256_lf) { throw 'Historical MIT text integrity mismatch (LF canonical SHA-256).' }
-    if ($spec.proprietary_active -ne $true) { throw 'This release requires the approved original-code proprietary profile.' }
-    $scope = Get-Content -LiteralPath (Join-Path $ProjectRoot 'LICENSE_SCOPE.json') -Raw | ConvertFrom-Json
-    if ($scope.release_version -cne $expectedVersion -or $scope.licensor -cne 'yyysheng' -or $scope.hash_rule -cne 'sha256:crlf-to-lf-byte-pairs-v1') { throw 'Invalid public scope schedule.' }
-    foreach ($entry in $scope.files) {
-        if ($entry.path -notmatch '^(src/(entity_runtime|world_runtime)/|tools/|packaging/)[A-Za-z0-9_./-]+$' -or $entry.path -match '(^|/)\.\.(/|$)') { throw 'Invalid proprietary source path.' }
-        $source = Join-Path $ProjectRoot $entry.path
-        $sourceText = $utf8.GetString([IO.File]::ReadAllBytes($source)).Replace("`r`n", "`n")
-        $sourceSha = [Security.Cryptography.SHA256]::Create()
-        try { $sourceHash = [BitConverter]::ToString($sourceSha.ComputeHash($utf8.GetBytes($sourceText))).Replace('-', '').ToLowerInvariant() }
-        finally { $sourceSha.Dispose() }
-        if ($sourceHash -cne $entry.sha256_lf) { throw "Public code scope hash mismatch: $($entry.path)" }
-    }
+    if ($spec.proprietary_active -isnot [bool] -or -not $spec.proprietary_active) { throw 'This release requires the approved mixed B1-NC profile.' }
     $paths = @($spec.files)
     if (@($paths | Select-Object -Unique).Count -ne $paths.Count) { throw 'Duplicate license manifest path.' }
     foreach ($relative in $paths) {
         if ($relative -notmatch '^[A-Za-z0-9_./-]+$' -or $relative -match '(^/|(^|/)\.\.(/|$))') { throw "Unsafe license path: $relative" }
         $p = Join-Path $ProjectRoot $relative
         if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or (Get-Item -LiteralPath $p).Length -eq 0) { throw "Missing or empty license file: $relative" }
+    }
+    foreach ($relative in $fixed) {
+        if ((Get-ReviewTextHash (Join-Path $ProjectRoot $relative)) -cne $spec.notice_sha256_lf.$relative) {
+            throw "B1-NC notice mismatch: $relative"
+        }
+    }
+    $scope=Get-Content -LiteralPath "$ProjectRoot/LICENSE_SCOPE.json" -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($scope.release -cne $expectedVersion -or $scope.terms -cne 'B1-NC' -or $scope.baseline_commit -cne '835c244495fad653a852af851fcd8282eaf30348' -or @($scope.restricted_assets).Count) { throw 'Invalid B1-NC scope' }
+    $allowed=@('src/entity_runtime/native_entity_runtime.cpp','src/entity_runtime/build_profiles.hpp','packaging/Setup.ps1','packaging/Install-Update.cmd','packaging/Reinstall.cmd','packaging/Uninstall.cmd')
+    if (@($scope.restricted_candidates).Count -ne $allowed.Count) {throw 'B1-NC scope size mismatch'}
+    foreach ($relative in $allowed) {
+        $match=@($scope.restricted_candidates | Where-Object { $_.path -ceq $relative })
+        if ($match.Count -ne 1 -or (Get-ReviewTextHash (Join-Path $ProjectRoot $relative)) -cne $match[0].sha256_lf) { throw "B1-NC source mismatch: $relative" }
     }
     return $paths
 }
@@ -82,7 +92,7 @@ function Assert-NoInternalLicenseFiles {
         if ([string]::IsNullOrEmpty($name)) { continue }
         $normalized = $name.Replace('\','/')
         $leaf = ($normalized -split '/')[-1]
-        if ($leaf -in @('FILE_LICENSES.csv','ASSET_OWNERSHIP.csv','LICENSE_ACTIVATION.json','LICENSE_PACKAGE.json','LICENSE_HISTORY.md','LICENSE.proprietary-code.txt','LICENSE.original-assets.txt','FUTURE_LICENSING_PLAN.md','DEPENDENCY_PROVENANCE.md','FUTURE_LICENSING_POLICY.md')) {
+        if ($leaf -in @('FILE_LICENSES.csv','ASSET_OWNERSHIP.csv','LICENSE_ACTIVATION.json','LICENSE_PACKAGE.json','LICENSE_SCOPE.md','LICENSE_HISTORY.md','LICENSE.proprietary-code.txt','LICENSE.original-assets.txt','FUTURE_LICENSING_PLAN.md','DEPENDENCY_PROVENANCE.md','FUTURE_LICENSING_POLICY.md')) {
             throw "Internal licensing file leaked into public content: $name"
         }
     }

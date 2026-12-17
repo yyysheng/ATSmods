@@ -1,102 +1,20 @@
 # ATS Mods
 
-American Truck Simulator mods maintained by [yyysheng](https://github.com/yyysheng).
+## 倒车姿态助手 / Reverse Posture Assistant v1.62.3.2
 
-## ATS 1.62.2.2 · V1.62.2.2
+**American Truck Simulator 1.62.3.2 · Steam Windows x64 · Build 27377655**
 
-从 V1.62.2.2 起，模组版本号与本版适配的游戏版本号一致。旧版 v0.11.x 编号及下载保留。
+倒挡时蓝线显示牵引车走向，橙线显示第一节挂车走向，预测距离为 5 米。轨迹无法检测障碍物。请先退出游戏并核对压缩包的 SHA-256，再解压运行 Install-Update.cmd。安装包附带重装和卸载工具。
 
-Starting with V1.62.2.2, the mod version matches its target game version. Historical v0.11.x releases retain their original numbering.
+Blue tractor and orange first-trailer lines show a 5 m reverse prediction. The lines cannot detect obstacles. Close ATS, verify your ZIP, extract it and run Install-Update.cmd. Both packages include reinstall and uninstall tools.
 
-- [V1.62.2.2 下载 / Download](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.2.2)
-- [源码 / Source](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v1.62.2.2/mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
+| 安装方式 / Setup | 所需文件 / Package |
+|---|---|
+| [Steam 创意工坊 / Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919) | [Runtime_for_Workshop](https://github.com/yyysheng/ATSmods/releases/download/reverse-trajectory-predictor-v1.62.3.2/ATS_Reverse_Posture_Assistant_v1.62.3.2_Runtime_for_Workshop.zip) · 须另装同版 DLL / Install the DLL separately |
+| 本地独立版 / Standalone | [Full](https://github.com/yyysheng/ATSmods/releases/download/reverse-trajectory-predictor-v1.62.3.2/ATS_Reverse_Posture_Assistant_v1.62.3.2_Full.zip) · 本地资源与 DLL / Assets and DLL |
 
-Targets ATS 1.62.2.2 Windows x64, Steam Build 26761334. Adds early quit model cleanup ported from the ETS2 assistant. The user confirmed trajectory rendering on the preceding adaptation. Exit cleanup in this build still requires an in-game recheck.
+[更新说明与校验值 / Release and checksums](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.3.2) · [源码与安装 / Source and setup](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor) · [安全 / Security](mods/ATS_Reverse_Trajectory_Predictor/SECURITY.md) · [卸载 / Removal](mods/ATS_Reverse_Trajectory_Predictor/UNINSTALL.md) · [许可 / License](mods/ATS_Reverse_Trajectory_Predictor/LICENSE) · [历史版本 / Earlier releases](https://github.com/yyysheng/ATSmods/releases)
 
-历史 MIT 授权继续有效，第三方声明保留，V1.62.2.2 起对清单内原创代码启用专有授权，历史 MIT 授权和第三方许可证继续有效，素材不纳入专有范围。
+© 2026 yyysheng（幽笙）。允许个人非商业使用、源码审查、私下编译和自用修改，欢迎分享官方链接。除法律或已有授权另有允许，商用或对外分发 B1-NC 所列运行时和安装器的受限部分及对应编译内容，均须事先取得书面许可。免费转载、改名移植、修改后公开发布和整合包同样受限。历史 MIT 授权、第三方权利和平台权限保留。游戏资源不适用本代码许可。
 
-## Mods
-
-点击箭头，依次选择游戏版本 → Mod → Mod 版本。
-
-Expand a game version, mod, then release to view its downloads, source, and Workshop page.
-
-<details>
-<summary>游戏版本 1.61.x / ATS 1.61.x</summary>
-
-<details>
-<summary>Reverse Posture Assistant For ATS</summary>
-
-<details>
-<summary>v0.11.3</summary>
-
-- [下载 / Download](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v0.11.3)
-- [源码 / Source](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v0.11.3/mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
-
-</details>
-
-<details>
-<summary>v0.11.2</summary>
-
-- [下载 / Download](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v0.11.2)
-- [源码 / Source](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v0.11.2/mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
-
-</details>
-
-<details>
-<summary>v0.11.1</summary>
-
-- [下载 / Download](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v0.11.1)
-- [源码 / Source](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v0.11.1/mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
-
-</details>
-
-</details>
-
-</details>
-
-<details>
-<summary>游戏版本 1.60.x / ATS 1.60.x</summary>
-
-<details>
-<summary>Reverse Posture Assistant For ATS</summary>
-
-<details>
-<summary>v0.11.3</summary>
-
-- [下载 / Download](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v0.11.3)
-- [源码 / Source](https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v0.11.3/mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
-
-</details>
-
-</details>
-
-</details>
-
-## Project
-
-[Source and documentation](mods/ATS_Reverse_Trajectory_Predictor) · [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919) · [Latest release](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.2.2)
-
-This Windows x64 mod draws a 5 m reverse prediction for truck tractors and trailers. Road grade follows grounded tyre centres and suspension travel, so unequal front/rear suspension height alone does not tilt the guide on level ground. Unknown game executables retain telemetry-only mode.
-
-This is an ATS-only project. “Reverse Posture Assistant For ETS2 1.61.x” is a separate Euro Truck Simulator 2 mod and Workshop item.
-
-## 中文说明
-
-这是 [yyysheng](https://github.com/yyysheng) 维护的 American Truck Simulator 模组仓库。
-
-**Reverse Posture Assistant For ATS 1.61.x v0.11.3** 是美卡专用 Windows x64 倒车轨迹预测模组，仅支持卡车车头与挂车。倒挡时在游戏世界中显示固定 5 米预测边界；坡度按接地轮胎中心和悬挂行程拟合，避免单独调整前后悬挂高度造成平地轨迹倾斜。
-
-ATS 1.61.x 支持 1.61.1.1、1.61.2.0、1.61.3.1；当前本机 Steam 可执行文件内部版本为 1.61.3.18。ATS 1.60.1.8 有精确配置，其他 1.60.x 构建须匹配已启用 Hook 签名。未知可执行文件仅运行遥测模式。
-
-- [源码与完整说明](mods/ATS_Reverse_Trajectory_Predictor)
-- [Steam 创意工坊条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3792042919)
-- [最新版下载 V1.62.2.2](https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.2.2)
-
-本模组与欧卡 2 的 “Reverse Posture Assistant” 属于不同游戏、不同工坊条目的独立项目。
-
+© 2026 yyysheng (幽笙). Personal noncommercial use, inspection and private builds and modifications are welcome. Please share official links. Commercial use or redistribution of the runtime and installer portions covered by B1-NC, including compiled copies, requires prior written permission unless otherwise authorized by law or license. This includes free reuploads, renamed ports, modified releases and bundles. Existing MIT grants, third-party rights and platform permissions remain intact. Game assets are outside this code license.

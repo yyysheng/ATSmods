@@ -1,31 +1,29 @@
-# Building Reverse Posture Assistant For ATS 1.62.x
+# Building from source
+
+The native entity build targets ATS 1.62.3.2 Steam Windows x64 via the exact executable profile in `src/entity_runtime/build_profiles.hpp`.
 
 ## Requirements
 
-- Visual Studio 2026，Desktop development with C++，v145 toolset。
-- Windows SDK。
-- 仓库已包含构建所需的 SCS SDK 头文件和 MinHook 源码。
+- Visual Studio 2026 with Desktop development with C++ and the v145 toolset.
+- SCS SDK telemetry headers in `third_party/scs-sdk-plugin/scs_sdk/include`.
+- MinHook source files and headers in `third_party/minhook-1.3.4` (only MinHook is used; ReShade itself is not linked or loaded).
+- PowerShell 7 for packaging. SCS Conversion Tools 2.21 are only needed when regenerating models. The converted resources are included.
 
-## 一键构建
+## Components
 
-在 PowerShell 中运行：
+1. Build `src/entity_runtime/ATSReverseTrajectoryRuntime.vcxproj` as `Release|x64`.
+2. Build and run `src/entity_runtime/BuildProfileTests.vcxproj` as `Release|x64`.
+   To also verify the installed executable without starting ATS, pass its full path and uppercase SHA-256 digest as the two arguments to BuildProfileTests.exe. Build and run the Release x64 target in src/world_runtime/KinematicsTests.vcxproj for offline prediction checks.
+3. Run tools/PackageRelease.ps1 from PowerShell 7. It builds the .scs, Full, Runtime_for_Workshop and Workshop_Content archives, with file and package checksums. Keep the project folder name ATS_Reverse_Trajectory_Predictor for the licensing profile.
+4. For a model change only, tools/GenerateEntityModels.ps1 creates the two guide sources. Reconvert and synchronize material paths with the tools/PackageMod.ps1 allowlist. Do not add old dashboard overrides or accessory definitions.
+5. Test installer scripts in an isolated Windows directory. A separate game session is needed to evaluate line visibility and shutdown. No publishing is performed by these scripts.
 
-```powershell
-.\tools\Build-Release.ps1
-```
+The runtime checks the executable SHA-256 and verifies two hook signatures (vehicle rendering and quit handling) and four helper signatures before installing native hooks. A mismatch leaves the plug-in in telemetry-only mode.
 
-脚本会依次：
+The MinHook v1.3.4 source archive comes from https://codeload.github.com/TsudaKageyu/minhook/zip/refs/tags/v1.3.4
+with SHA-256 172708123daa0c98d20d3a980b16a50be14af243dc95dee6f79c24193ad010e4.
+Build from the extracted source directory. No additional runtime DLL is needed.
 
-1. 构建并运行 BuildProfile 测试。
-2. 构建并运行倒车运动学测试。
-3. 构建 `ATSReverseTrajectoryRuntime.dll`。
-4. 用本机 ATS 1.62.2.2 的 Steam `amtrucks.exe`验证精确哈希、4 个启用 Hook 和 4 个运行时辅助函数；测试还覆盖 ATS 1.61.1.1、1.61.2.0、1.60.1.8 与 1.60 签名回退。
-5. 打包 `.scs`、完整安装包和运行时包。
+## Local build identity
 
-## 兼容性原则
-
-`src/entity_runtime/build_profiles.hpp` 保存 ATS 专用 Hook 与内部运行时 RVA。ATS 1.61.1.1、1.61.2.0、1.61.3.1 及当前本机 1.61.3.18 可执行文件配置均校验全部 4 个启用 Hook 与 4 个运行时辅助函数；ATS 1.60 签名兼容回退只有在全部 4 个启用 Hook 完整匹配时才可用。未知构建或任一必需签名不匹配时，插件保留遥测注册，但不安装 MinHook。
-
-倒车坡度使用接地轮胎中心和每轮悬挂行程拟合；若游戏构建未提供足够悬挂样本，则使用车身姿态作为兼容回退。
-
-添加新游戏构建时，必须重新验证所有启用 Hook 和 `RuntimeRvas`，不能直接沿用 ETS2 地址。
+Use a short unpack path and the same VS v145 toolchain and Windows SDK for comparisons. Rebuild Release x64 before packaging. The project uses /Brepro and MaxSpeed with debug information and whole-program optimization disabled. Compare the DLL digest with FILE_HASHES.txt. Archive timestamps may vary. Rebuilding with a different compiler or SDK can change the output hash.

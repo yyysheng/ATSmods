@@ -1,33 +1,60 @@
-[h1]Reverse Posture Assistant For ATS V1.62.2.2[/h1]
-[b]American Truck Simulator · ATS 1.62.2.2 · Windows x64[/b]
+[h1]倒车姿态助手 / Reverse Posture Assistant · v1.62.3.2[/h1]
+[b]仅限 ATS 1.62.3.2 Steam Windows x64 · Exact build only[/b]
+[b]订阅只更新资源，首次安装和升级都要单独安装同版 DLL。[/b]
+[b]Steam updates the assets only. Install or update the matching DLL separately.[/b]
 
-World-space reverse prediction, blue tractor and orange trailer boundaries, 5 m prediction distance. Road slope follows grounded wheel centres and suspension travel. Lines appear in reverse gear and hide while paused.
+[url=https://github.com/yyysheng/ATSmods/releases/download/reverse-trajectory-predictor-v1.62.3.2/ATS_Reverse_Posture_Assistant_v1.62.3.2_Runtime_for_Workshop.zip]下载工坊运行组件 / Download Runtime for Workshop v1.62.3.2[/url]
+[url=https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.3.2]校验值、独立安装包与更新说明 / SHA256SUMS, Full package and release notes[/url]
 
-[b]Version numbering[/b]
-Starting with V1.62.2.2, the mod version matches its target game version. Historical v0.11.x releases keep their original numbers.
-This release targets ATS 1.62.2.2, Steam Build 26761334, with exact executable hash, four rendering hook checks and four helper checks. Unknown executables retain telemetry-only mode.
-Early quit model cleanup is ported from the ETS2 assistant. Trajectory rendering was user-confirmed on the preceding adaptation; this build's exit cleanup awaits an in-game recheck.
-
-[b]Installation / update[/b]
-Subscribe and enable this Workshop item. Exit ATS, download the [url=https://github.com/yyysheng/ATSmods/releases/download/reverse-trajectory-predictor-v1.62.2.2/Reverse_Posture_Assistant_For_ATS_v1.62.2.2_Workshop.zip]V1.62.2.2 Workshop runtime package[/url], extract and run Install-Workshop.bat. Update both Workshop resources and DLL. Enable one resource source at a time.
-[url=https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.2.2]Full standalone package and release notes[/url]
-Workshop downloads provide resources; the runtime package installs the required DLL.
-
-[b]Licensing[/b]
-Historical MIT grants for original code remain effective. Full MIT text and third-party notices are included. V1.62.2.2 activates proprietary terms for scheduled original code. Historical MIT grants and third-party licenses remain effective; assets are excluded.
-
-[h1]简体中文[/h1]
-倒挡时在游戏世界中显示固定 5 米预测边界，车头蓝线、挂车橙线。轨迹随转向、挂车角度和车轮状态变化，坡度使用接地轮胎中心与悬挂行程拟合。
-
-[b]版本号说明[/b]
-从 V1.62.2.2 起，模组版本号与本版适配的游戏版本号一致。历史 v0.11.x 编号及下载保留。
-本版适配 ATS 1.62.2.2、Steam Build 26761334。原生接口按精确可执行文件哈希及签名启用，未知构建仅保留遥测。
-本版移植欧卡助手的退出前模型释放与暂停保留模型方案。上一适配版轨迹显示已获用户实测确认，本次退出修正仍待实机复测。
+[h1]中文[/h1]
+挂倒挡时显示未来 5 米的轨迹。蓝线代表牵引车，橙线代表挂车。暂停时隐藏。无需挂件。适用于卡车和第一节挂车。轨迹无法判断是否会撞到障碍物。
 
 [b]安装与更新[/b]
-订阅并启用本工坊条目，完全退出美卡，下载 [url=https://github.com/yyysheng/ATSmods/releases/download/reverse-trajectory-predictor-v1.62.2.2/Reverse_Posture_Assistant_For_ATS_v1.62.2.2_Workshop.zip]V1.62.2.2 工坊运行组件包[/url]，解压并运行 Install-Workshop.bat。请同时更新工坊资源和 DLL，同一时间启用一个资源来源。
-[url=https://github.com/yyysheng/ATSmods/releases/tag/reverse-trajectory-predictor-v1.62.2.2]完整独立包及更新说明[/url]
-工坊提供资源，GitHub 运行组件包负责安装必需的 DLL。
+1. 备份存档，退出游戏，等待 Steam 下载本条目。下载上方 Runtime_for_Workshop，按 SHA256SUMS.txt 核对压缩包并完整解压。
+2. 运行 Install-Update.cmd，核对目标路径和备份清单，输入 Y 确认。旧 DLL 会先备份，旧版放在 amtrucks.exe 旁的副本也会移到备份目录。相同文件默认跳过，需要强制重装时运行 Reinstall.cmd。
+3. 在模组管理器中仅启用工坊版。若选择 GitHub 的 Full 独立包，只启用本地版，勿重复加载。
 
-[b]许可证[/b]
-历史原创代码的 MIT 授权继续有效，完整 MIT 文本和第三方声明随包保留。V1.62.2.2 起对清单内原创代码启用专有授权，历史 MIT 授权和第三方许可证继续有效，素材不纳入专有范围。
+[b]手动安装与卸载[/b]
+脚本受限时，可将 runtime 里的 ATSReverseTrajectoryRuntime.dll 复制到游戏目录的 bin/win_x64/plugins/，先将旧文件备份到游戏外。
+彻底卸载请先退出游戏，运行同版本运行组件中的 Uninstall.cmd，再退订。也可手动移走上述 DLL 和 amtrucks.exe 旁的旧副本。仅退订或停用资源，DLL 仍可能加载。
+
+[b]安全与兼容性[/b]
+本模组由玩家独立制作，原生 DLL 未做数字签名。它在游戏进程中读取遥测，通过 MinHook 临时修改内存中两处函数入口，用于绘制轨迹及退出清理。游戏程序哈希或函数签名不符时停用轨迹。助手会写本地日志，不改写磁盘上的游戏主程序或存档。
+助手和安装器无需联网登录，不自动下载。请勿关闭安全软件、导入证书或提供账号密码。哈希只能核对文件是否一致。游戏更新后，请等待匹配版本。
+
+[b]使用与再发行[/b]
+© 2026 yyysheng（幽笙）。允许个人非商业使用、源码审查、私下编译和自用修改，欢迎分享官方链接。除法律或已有授权另有允许，商用或对外分发 B1-NC 所列运行时和安装器的受限部分及对应编译内容，均须事先取得书面许可。免费转载、改名移植、修改后公开发布和整合包同样受限。历史 MIT 授权、第三方权利和平台权限保留。游戏资源不适用本代码许可。
+
+[h1]English[/h1]
+In reverse, blue lines show the tractor path and orange lines show the trailer path for the next 5 m. They hide when paused. For trucks and the first trailer. No accessory is required. The lines cannot detect obstacles.
+
+[b]Install or update[/b]
+1. Back up your profiles, close ATS and let Steam download this item. Download Runtime_for_Workshop above, check the ZIP against SHA256SUMS.txt and extract it fully.
+2. Run Install-Update.cmd, review the paths and backups, then type Y. Setup backs up the old DLL and archives any legacy copy beside amtrucks.exe. Identical files are skipped. Use Reinstall.cmd to force replacement.
+3. Enable only this Workshop item in Mod Manager. If you choose the standalone Full package from GitHub, enable only the local copy.
+
+[b]Manual setup and removal[/b]
+If scripts are blocked, back up the old DLL outside the game and copy ATSReverseTrajectoryRuntime.dll from runtime to bin/win_x64/plugins/ in the game folder.
+To remove the plugin, close ATS, run Uninstall.cmd from the matching runtime package and unsubscribe. You can also move the DLL and any legacy copy beside amtrucks.exe out manually. Unsubscribing alone leaves the DLL installed.
+
+[b]Security and compatibility[/b]
+This independent community mod runs an unsigned DLL inside ATS. It reads telemetry and uses MinHook to change two in-memory function entry points for rendering and exit cleanup. A game hash or signature mismatch disables the lines. It writes local logs and leaves the EXE on disk and your saves unchanged.
+The plugin and installer need no login or automatic downloads. Keep your security software enabled. Never install certificates or provide credentials for this mod. Hashes verify file consistency only. After a game update, wait for a matching version.
+
+[b]Use and redistribution[/b]
+© 2026 yyysheng (幽笙). Personal noncommercial use, inspection and private builds and modifications are welcome. Please share official links. Commercial use or redistribution of the runtime and installer portions covered by B1-NC, including compiled copies, requires prior written permission unless otherwise authorized by law or license. This includes free reuploads, renamed ports, modified releases and bundles. Existing MIT grants, third-party rights and platform permissions remain intact. Game assets are outside this code license.
+
+[h1]文件校验 / SHA-256[/h1]
+[b]Runtime_for_Workshop.zip[/b]
+7f29e9d174585d49359e1fd2337de8b544c277ca2eef6e36a14e2ba6f0db5357
+[b]ATSReverseTrajectoryRuntime.dll[/b]
+358069e65098f9a9f0dca9ff81d76547fda1269c451abac20cd27510ccbef09b
+[url=https://store.steampowered.com/news/app/227300/view/711167402164880997]SCS 安全提醒《三思而后 MOD》 / Think Before You MOD[/url]
+
+[h1]链接 / Links[/h1]
+[url=https://github.com/yyysheng/ATSmods/tree/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor]源码与安装说明 / Source and installation[/url] · [url=https://github.com/yyysheng/ATSmods/blob/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor/SECURITY.md]安全 / Security[/url] · [url=https://github.com/yyysheng/ATSmods/blob/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor/UNINSTALL.md]卸载与恢复 / Removal and recovery[/url]
+[url=https://github.com/yyysheng/ATSmods/blob/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor/LICENSE]许可范围 / License scope[/url] · [url=https://github.com/yyysheng/ATSmods/blob/reverse-trajectory-predictor-v1.62.3.2/mods/ATS_Reverse_Trajectory_Predictor/licenses/Source-Available-B1-NC.txt]B1-NC 双语条款 / B1-NC terms[/url] · [url=https://github.com/yyysheng/ATSmods/issues]反馈与授权 / Issues and permissions[/url]
+如链接不可见，请在 GitHub 搜索 yyysheng/ATSmods，打开 Releases。
+If links are hidden, search GitHub for yyysheng/ATSmods and open Releases.
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3776052935]欧卡版本 / Euro Truck Simulator 2[/url]
+国内用户也可通过抖音号 zhs_flute 反馈。
